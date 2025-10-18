@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Save Your Houses! Directory</title>
+    <!-- Load Tailwind CSS CDN for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // Tailwind configuration for custom font and colors
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        'primary-blue': '#1e40af', // Darker blue
+                        'secondary-gray': '#f3f4f6', // Light gray background
+                        'accent-red': '#dc2626',
+                    }
+                }
+            }
+        }
+
+        // --- MOCK PROFILE DATA (24 profiles for dense grid visualization) ---
+        // The data structure now includes 'dataDetails' with 'confirmed', 'partnerInformation', and 'unverified' sections.
+        const profiles = [
+            { id: 1, name: "Alex Johnson", location: "San Francisco, CA", 
+              imageUrls: [
+                "https://placehold.co/400x300/1e40af/ffffff?text=Alex+Office",
+                "https://placehold.co/400x300/2563eb/ffffff?text=Property+Audit",
+                "https://placehold.co/400x300/1d40a0/ffffff?text=Alex+ID"
+              ],
+              dataDetails: {
+                  confirmed: {
+                      education: "MBA in Finance, Stanford University",
+                      house: "Owns primary residence (Redwood City, CA)",
+                      incomeSource: "Senior Financial Advisor salary, Consulting fees",
+                      villageAddress: "1400 Bay Road, Redwood City, CA, USA",
+                  },
+                  partnerInformation: { // <-- NEW SECTION
+                      partnerName: "Sarah J. (Spouse)",
+                      partnerStatus: "Real Estate Agent at City Group",
+                      partnerActivity: "Engaged in local policy advocacy"
+                  },
+                  unverified: {
+                      friendsInAlly: "Claimed friendship with local city council member T. O'Malley",
+                      additionalNote: "Rumored to have consulted on recent housing bond"
+                  }
+              }
+            },
+            { id: 2, name: "Maria Hernandez", location: "New York, NY", 
+              imageUrls: [
+                "https://placehold.co/400x300/059669/ffffff?text=Maria+Legal+A",
+                "https://placehold.co/400x300/047857/ffffff?text=Maria+Team",
+                "https://placehold.co/400x300/022c22/ffffff?text=Maria+Document"
+              ],
+              dataDetails: {
+                  confirmed: {
+                      education: "J.D., Columbia Law School",
+                      house: "Rents apartment in Brooklyn, NY",
+                      incomeSource: "Legal practice revenue, Public speaking engagements",
+                      villageAddress: "450 Court St, Brooklyn, NY, USA",
+                  },
+                  partnerInformation: { // <-- NEW SECTION
+                      partnerName: "Luis M. (Domestic Partner)",
+                      partnerStatus: "Social Worker, Non-Profit Sector",
+                      partnerActivity: "Leads local tenant rights organization"
+                  },
+                  unverified: {
+                      friendsInAlly: "Has a close working relationship with the Tenants' Union founder, L. Klein",
+                      additionalNote: "Pending state bar investigation regarding a minor filing error"
+                  }
+              }
+            },
+            { id: 3, name: "Samir Patel", location: "London, UK", 
+              imageUrls: [
+                "https://placehold.co/400x300/ca8a04/ffffff?text=Samir+Community",
+                "https://placehold.co/400x300/a16207/ffffff?text=Samir+Event",
+                "https://placehold.co/400x300/713f12/ffffff?text=Samir+Team"
+              ],
+              dataDetails: {
+                  confirmed: {
+                      education: "Master of Public Administration, LSE",
+                      house: "Council housing resident, Southwark",
+                      incomeSource: "Non-profit director salary, Government grants",
+                      villageAddress: "78 Borough High St, London, UK",
+                  },
+                  partnerInformation: { // <-- NEW SECTION
+                      partnerName: "Aisha P. (Wife)",
+                      partnerStatus: "Primary School Teacher",
+                      partnerActivity: "Local school board volunteer"
+                  },
+                  unverified: {
+                      friendsInAlly: "Reported to be the cousin of local MP, M. Khan",
+                      additionalNote: "Recent criticism about non-profit resource allocation"
+                  }
+              }
+            },
+            { id: 4, name: "Anya Sharma", location: "Tokyo, JP", 
+              imageUrls: [
+                "https://placehold.co/400x300/dc2626/ffffff?text=Anya+Design+A",
+                "https://placehold.co/400x300/b91c1c/ffffff?text=Anya+Repair",
+                "https://placehold.co/400x300/991b1b/ffffff?text=Anya+Blueprint"
+              ],
+              dataDetails: {
+                  confirmed: {
+                      education: "Ph.D. Architecture, University of Tokyo",
+                      house: "Owns condo in Shibuya, Tokyo",
+                      incomeSource: "Architectural consulting fees, University lectureship",
+                      villageAddress: "1-1-1 Jingumae, Shibuya, Tokyo, JP",
+                  },
+                  partnerInformation: { // <-- NEW SECTION
+                      partnerName: "Kenji S. (Husband)",
+                      partnerStatus: "Tech Start-up Founder",
+                      partnerActivity: "Invests in property technology"
+                  },
+                  unverified: {
+                      friendsInAlly: "Works closely with the 'Sustainable Build' co-op group",
+                      additionalNote: "Recently submitted a controversial city zoning proposal"
+                  }
+              }
+            },
+            // The remaining 20 profiles are simplified (using the older structure for brevity)
+            { id: 5, name: "David Chen", location: "Austin, TX", imageUrls: ["https://placehold.co/400x300/4f46e5/ffffff?text=David+1", "https://placehold.co/400x300/4338ca/ffffff?text=David+2", "https://placehold.co/400x300/3730a3/ffffff?text=David+3"], 
+              dataDetails: { confirmed: { education: "Finance", house: "Owner", incomeSource: "Refinancing", villageAddress: "Austin" }, partnerInformation: { partnerName: "Mia C.", partnerStatus: "Teacher", partnerActivity: "Unknown" }, unverified: { friendsInAlly: "None listed" }}},
+            { id: 6, name: "Lisa Wong", location: "Toronto, CA", imageUrls: ["https://placehold.co/400x300/0d9488/ffffff?text=Lisa+1", "https://placehold.co/400x300/0f766e/ffffff?text=Lisa+2", "https://placehold.co/400x300/134e4a/ffffff?text=Lisa+3"], 
+              dataDetails: { confirmed: { education: "Law", house: "Renter", incomeSource: "Tax Consulting", villageAddress: "Toronto" }, partnerInformation: { partnerName: "Jane W.", partnerStatus: "Accountant", partnerActivity: "Local Business Owner" }, unverified: { friendsInAlly: "Tax Board Member" }}},
+            { id: 7, name: "Omar Khalfan", location: "Dubai, UAE", imageUrls: ["https://placehold.co/400x300/8b5cf6/ffffff?text=Omar+1", "https://placehold.co/400x300/7c3aed/ffffff?text=Omar+2", "https://placehold.co/400x300/6d28d9/ffffff?text=Omar+3"], 
+              dataDetails: { confirmed: { education: "International Law", house: "Owner", incomeSource: "Legal Firm", villageAddress: "Dubai" }, partnerInformation: { partnerName: "Layla K.", partnerStatus: "Homemaker", partnerActivity: "Charity Organizer" }, unverified: { friendsInAlly: "Unknown" }}},
+            { id: 8, name: "Chloe Lee", location: "Seoul, KR", imageUrls: ["https://placehold.co/400x300/ef4444/ffffff?text=Chloe+1", "https://placehold.co/400x300/dc2626/ffffff?text=Chloe+2", "https://placehold.co/400x300/b91c1c/ffffff?text=Chloe+3"], 
+              dataDetails: { confirmed: { education: "Economics", house: "Owner", incomeSource: "Mortgage Banking", villageAddress: "Seoul" }, partnerInformation: { partnerName: "Jin L.", partnerStatus: "Banker", partnerActivity: "Board of Directors" }, unverified: { friendsInAlly: "Bank CEO's relative" }}},
+            { id: 9, name: "Ethan Hunt", location: "Miami, FL", imageUrls: ["https://placehold.co/400x300/10b981/ffffff?text=Ethan+1", "https://placehold.co/400x300/059669/ffffff?text=Ethan+2", "https://placehold.co/400x300/047857/ffffff?text=Ethan+3"], 
+              dataDetails: { confirmed: { education: "Law", house: "Owner", incomeSource: "Private Practice", villageAddress: "Miami" }, partnerInformation: { partnerName: "Ilsa H.", partnerStatus: "Analyst", partnerActivity: "Federal Contracts" }, unverified: { friendsInAlly: "Former Client" }}},
+            { id: 10, name: "Sophie Bell", location: "Berlin, DE", imageUrls: ["https://placehold.co/400x300/3b82f6/ffffff?text=Sophie+1", "https://placehold.co/400x300/2563eb/ffffff?text=Sophie+2", "https://placehold.co/400x300/1d40af/ffffff?text=Sophie+3"], 
+              dataDetails: { confirmed: { education: "Sociology", house: "Renter", incomeSource: "NGO Funding", villageAddress: "Berlin" }, partnerInformation: { partnerName: "Klaus B.", partnerStatus: "Journalist", partnerActivity: "Investigative Reporter" }, unverified: { friendsInAlly: "Activist" }}},
+            { id: 11, name: "Javier Rio", location: "Madrid, ES", imageUrls: ["https://placehold.co/400x300/f97316/ffffff?text=Javier+1", "https://placehold.co/400x300/ea580c/ffffff?text=Javier+2", "https://placehold.co/400x300/c2410c/ffffff?text=Javier+3"], 
+              dataDetails: { confirmed: { education: "Public Policy", house: "Owner", incomeSource: "Government Role", villageAddress: "Madrid" }, partnerInformation: { partnerName: "Elena R.", partnerStatus: "Architect", partnerActivity: "City planning" }, unverified: { friendsInAlly: "Politician" }}},
+            { id: 12, name: "Naomi Chen", location: "Sydney, AU", imageUrls: ["https://placehold.co/400x300/6b7280/ffffff?text=Naomi+1", "https://placehold.co/400x300/4b5563/ffffff?text=Naomi+2", "https://placehold.co/400x300/374151/ffffff?text=Naomi+3"], 
+              dataDetails: { confirmed: { education: "Environmental Science", house: "Owner", incomeSource: "Insurance Consulting", villageAddress: "Sydney" }, partnerInformation: { partnerName: "Chris C.", partnerStatus: "Data Scientist", partnerActivity: "Climate modeling" }, unverified: { friendsInAlly: "Insurance Executive" }}},
+            { id: 13, name: "Kenji Tanaka", location: "Osaka, JP", imageUrls: ["https://placehold.co/400x300/111827/ffffff?text=Kenji+1", "https://placehold.co/400x300/1f2937/ffffff?text=Kenji+2", "https://placehold.co/400x300/374151/ffffff?text=Kenji+3"], 
+              dataDetails: { confirmed: { education: "History", house: "Renter", incomeSource: "Grant Writing", villageAddress: "Osaka" }, partnerInformation: { partnerName: "Saki T.", partnerStatus: "Curator", partnerActivity: "Cultural Preservation" }, unverified: { friendsInAlly: "Historian" }}},
+            { id: 14, name: "Fatima Noor", location: "Cairo, EG", imageUrls: ["https://placehold.co/400x300/374151/ffffff?text=Fatima+1", "https://placehold.co/400x300/4b5563/ffffff?text=Fatima+2", "https://placehold.co/400x300/6b7280/ffffff?text=Fatima+3"], 
+              dataDetails: { confirmed: { education: "Social Work", house: "Renter", incomeSource: "Charity Funding", villageAddress: "Cairo" }, partnerInformation: { partnerName: "Ahmed N.", partnerStatus: "Engineer", partnerActivity: "Infrastructure Projects" }, unverified: { friendsInAlly: "Local Imam" }}},
+            { id: 15, name: "Ryan Miller", location: "Seattle, WA", imageUrls: ["https://placehold.co/400x300/4b5563/ffffff?text=Ryan+1", "https://placehold.co/400x300/6b7280/ffffff?text=Ryan+2", "https://placehold.co/400x300/9ca3af/ffffff?text=Ryan+3"], 
+              dataDetails: { confirmed: { education: "Finance", house: "Owner", incomeSource: "Risk Assessment", villageAddress: "Seattle" }, partnerInformation: { partnerName: "Jessica M.", partnerStatus: "Investor", partnerActivity: "Early-stage funding" }, unverified: { friendsInAlly: "Hedge Fund Manager" }}},
+            { id: 16, name: "Chen Wei", location: "Shanghai, CN", imageUrls: ["https://placehold.co/400x300/6b7280/ffffff?text=Chen+1", "https://placehold.co/400x300/9ca3af/ffffff?text=Chen+2", "https://placehold.co/400x300/d1d5db/ffffff?text=Chen+3"], 
+              dataDetails: { confirmed: { education: "Engineering", house: "Owner", incomeSource: "Construction", villageAddress: "Shanghai" }, partnerInformation: { partnerName: "Lin W.", partnerStatus: "Project Manager", partnerActivity: "Public Works" }, unverified: { friendsInAlly: "Government Planner" }}},
+            { id: 17, name: "Eliza Gray", location: "Paris, FR", imageUrls: ["https://placehold.co/400x300/9ca3af/ffffff?text=Eliza+1", "https://placehold.co/400x300/d1d5db/ffffff?text=Eliza+2", "https://placehold.co/400x300/e5e7eb/ffffff?text=Eliza+3"], 
+              dataDetails: { confirmed: { education: "History of Art", house: "Renter", incomeSource: "Restoration Grants", villageAddress: "Paris" }, partnerInformation: { partnerName: "Pierre G.", partnerStatus: "Lawyer", partnerActivity: "Cultural Property Law" }, unverified: { friendsInAlly: "Museum Curator" }}},
+            { id: 18, name: "Max Steiner", location: "Vienna, AT", imageUrls: ["https://placehold.co/400x300/d1d5db/ffffff?text=Max+1", "https://placehold.co/400x300/e5e7eb/ffffff?text=Max+2", "https://placehold.co/400x300/f3f4f6/ffffff?text=Max+3"], 
+              dataDetails: { confirmed: { education: "Law", house: "Owner", incomeSource: "Mediation Services", villageAddress: "Vienna" }, partnerInformation: { partnerName: "Anna S.", partnerStatus: "Professor", partnerActivity: "Constitutional Law" }, unverified: { friendsInAlly: "Court Judge" }}},
+            { id: 19, name: "Zoe Adams", location: "Denver, CO", imageUrls: ["https://placehold.co/400x300/ef4444/ffffff?text=Zoe+1", "https://placehold.co/400x300/f87171/ffffff?text=Zoe+2", "https://placehold.co/400x300/fca5a5/ffffff?text=Zoe+3"], 
+              dataDetails: { confirmed: { education: "Gerontology", house: "Renter", incomeSource: "Non-profit Director", villageAddress: "Denver" }, partnerInformation: { partnerName: "Tom A.", partnerStatus: "Paramedic", partnerActivity: "Healthcare Advocacy" }, unverified: { friendsInAlly: "Senior Housing Board" }}},
+            { id: 20, name: "Priya Singh", location: "Mumbai, IN", imageUrls: ["https://placehold.co/400x300/f97316/ffffff?text=Priya+1", "https://placehold.co/400x300/fb923c/ffffff?text=Priya+2", "https://placehold.co/400x300/fdba74/ffffff?text=Priya+3"], 
+              dataDetails: { confirmed: { education: "Civil Engineering", house: "Owner", incomeSource: "Disaster Relief", villageAddress: "Mumbai" }, partnerInformation: { partnerName: "Raj S.", partnerStatus: "Software Developer", partnerActivity: "Open Source Mapping" }, unverified: { friendsInAlly: "Building Contractor" }}},
+            { id: 21, name: "Juan Gomez", location: "Bogotá, CO", imageUrls: ["https://placehold.co/400x300/10b981/ffffff?text=Juan+1", "https://placehold.co/400x300/34d399/ffffff?text=Juan+2", "https://placehold.co/400x300/6ee7b7/ffffff?text=Juan+3"], 
+              dataDetails: { confirmed: { education: "Urban Planning", house: "Renter", incomeSource: "Community Grants", villageAddress: "Bogotá" }, partnerInformation: { partnerName: "Sofia G.", partnerStatus: "Artist", partnerActivity: "Public Art Installations" }, unverified: { friendsInAlly: "Neighborhood Leader" }}},
+            { id: 22, name: "Nina Brown", location: "Atlanta, GA", imageUrls: ["https://placehold.co/400x300/3b82f6/ffffff?text=Nina+1", "https://placehold.co/400x300/60a5fa/ffffff?text=Nina+2", "https://placehold.co/400x300/93c5fd/ffffff?text=Nina+3"], 
+              dataDetails: { confirmed: { education: "Real Estate Law", house: "Owner", incomeSource: "Title Services", villageAddress: "Atlanta" }, partnerInformation: { partnerName: "Leo B.", partnerStatus: "Investment Banker", partnerActivity: "Commercial Real Estate" }, unverified: { friendsInAlly: "Title Company CEO" }}},
+            { id: 23, name: "Kevin Hart", location: "Dallas, TX", imageUrls: ["https://placehold.co/400x300/a855f7/ffffff?text=Kevin+1", "https://placehold.co/400x300/c084fc/ffffff?text=Kevin+2", "https://placehold.co/400x300/d8b4fe/ffffff?text=Kevin+3"], 
+              dataDetails: { confirmed: { education: "Risk Management", house: "Renter", incomeSource: "Insurance Adjusting", villageAddress: "Dallas" }, partnerInformation: { partnerName: "Maya H.", partnerStatus: "Nurse", partnerActivity: "Hospital Administration" }, unverified: { friendsInAlly: "Fire Chief" }}},
+            { id: 24, name: "Diana Prince", location: "Themyscira", imageUrls: ["https://placehold.co/400x300/ec4899/ffffff?text=Diana+1", "https://placehold.co/400x300/f472b6/ffffff?text=Diana+2", "https://placehold.co/400x300/fbcfe8/ffffff?text=Diana+3"], 
+              dataDetails: { confirmed: { education: "Strategy", house: "Unknown", incomeSource: "Consulting", villageAddress: "Themyscira" }, partnerInformation: { partnerName: "Steve T.", partnerStatus: "Pilot", partnerActivity: "Military Liaison" }, unverified: { friendsInAlly: "Global Dignitaries" }}},
+        ];
+        
+        // Tracks the index of the currently displayed image in the modal gallery
+        let currentImageIndex = 0;
+
+        /**
+         * Finds a profile by ID.
+         * @param {number} id 
+         * @returns {object|undefined}
+         */
+        function getProfileById(id) {
+            return profiles.find(p => p.id === id);
+        }
+        
+        /**
+         * Helper function to create a key-value detail paragraph.
+         * @param {string} label - The label for the data point (e.g., "Education").
+         * @param {string} value - The value for the data point.
+         * @returns {string} HTML string.
+         */
+        function buildDetailItem(label, value) {
+            // Ensure Name is always displayed even if dataDetails is simplified
+            if (!value && label !== "Name") return ''; 
+            
+            return `<p class="flex justify-between items-start border-b border-gray-100 py-1.5 last:border-b-0">
+                <span class="font-medium text-gray-900">${label}:</span>
+                <span class="text-right ml-4 text-gray-700">${value || 'N/A'}</span>
+            </p>`;
+        }
+
+
+        /**
+         * Renders the image gallery within the modal.
+         * @param {object} profile - The profile object containing imageUrls.
+         */
+        function renderImageGallery(profile) {
+            const galleryContainer = document.getElementById('modal-gallery-container');
+            const dotsContainer = document.getElementById('modal-dots-container');
+            galleryContainer.innerHTML = '';
+            dotsContainer.innerHTML = '';
+            currentImageIndex = 0;
+
+            profile.imageUrls.forEach((url, index) => {
+                // Image Element
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = `Image ${index + 1} for ${profile.name}`;
+                img.className = `w-full h-96 object-cover rounded-lg transition-opacity duration-300 ${index === 0 ? 'opacity-100' : 'opacity-0 absolute top-0 left-0'}`;
+                img.onerror = function() { this.onerror=null; this.src='https://placehold.co/400x300/cccccc/333333?text=Image+N/A'; };
+                img.dataset.index = index;
+                galleryContainer.appendChild(img);
+
+                // Dot (Navigation) Element
+                const dot = document.createElement('button');
+                dot.className = `h-3 w-3 mx-1 rounded-full transition-colors duration-300 ${index === 0 ? 'bg-primary-blue' : 'bg-gray-400 hover:bg-gray-500'}`;
+                dot.onclick = () => showImage(index);
+                dotsContainer.appendChild(dot);
+            });
+            
+            // Set up navigation for the gallery
+            document.getElementById('gallery-prev').onclick = () => showImage(currentImageIndex - 1);
+            document.getElementById('gallery-next').onclick = () => showImage(currentImageIndex + 1);
+            updateGalleryControls(profile.imageUrls.length);
+        }
+        
+        /**
+         * Displays a specific image in the modal gallery.
+         * @param {number} index - The index of the image to show.
+         */
+        function showImage(index) {
+            const images = document.querySelectorAll('#modal-gallery-container img');
+            const dots = document.querySelectorAll('#modal-dots-container button');
+            const maxIndex = images.length - 1;
+
+            if (index < 0) index = maxIndex;
+            if (index > maxIndex) index = 0;
+            
+            currentImageIndex = index;
+
+            images.forEach((img, idx) => {
+                if (idx === index) {
+                    img.classList.remove('opacity-0', 'absolute');
+                    img.classList.add('opacity-100');
+                } else {
+                    img.classList.remove('opacity-100');
+                    img.classList.add('opacity-0', 'absolute');
+                }
+            });
+
+            dots.forEach((dot, idx) => {
+                dot.classList.remove('bg-primary-blue', 'bg-gray-400');
+                dot.classList.add(idx === index ? 'bg-primary-blue' : 'bg-gray-400');
+            });
+
+            updateGalleryControls(maxIndex + 1);
+        }
+
+        /**
+         * Updates the visibility of the previous/next gallery buttons.
+         * @param {number} count - Total number of images.
+         */
+        function updateGalleryControls(count) {
+             const prevButton = document.getElementById('gallery-prev');
+             const nextButton = document.getElementById('gallery-next');
+             
+             // Hide controls if only one image exists 
+             if (count <= 1) {
+                 prevButton.classList.add('hidden');
+                 nextButton.classList.add('hidden');
+             } else {
+                 prevButton.classList.remove('hidden');
+                 nextButton.classList.remove('hidden');
+             }
+        }
+
+        /**
+         * Populates and shows the modal with profile details.
+         * @param {number} id - The ID of the profile to display.
+         */
+        function showProfileDetail(id) {
+            const profile = getProfileById(id);
+            if (!profile) return;
+
+            document.getElementById('modal-name').textContent = profile.name;
+            document.getElementById('modal-location').textContent = profile.location;
+            
+            // Containers for structured information
+            const confirmedContainer = document.getElementById('confirmed-info');
+            const partnerContainer = document.getElementById('partner-info'); // New container reference
+            const unverifiedContainer = document.getElementById('unverified-info');
+            
+            confirmedContainer.innerHTML = '';
+            partnerContainer.innerHTML = ''; // Clear new container
+            unverifiedContainer.innerHTML = '';
+
+
+            if (profile.dataDetails) {
+                // --- Confirmed Data ---
+                if (profile.dataDetails.confirmed) {
+                    const confirmed = profile.dataDetails.confirmed;
+                    confirmedContainer.innerHTML += buildDetailItem("Name", profile.name);
+                    confirmedContainer.innerHTML += buildDetailItem("Education", confirmed.education);
+                    confirmedContainer.innerHTML += buildDetailItem("House Status", confirmed.house);
+                    confirmedContainer.innerHTML += buildDetailItem("Income Source", confirmed.incomeSource);
+                    confirmedContainer.innerHTML += buildDetailItem("Village Address", confirmed.villageAddress);
+                }
+                
+                // --- Partner Information --- // <-- NEW LOGIC
+                if (profile.dataDetails.partnerInformation) {
+                    const partner = profile.dataDetails.partnerInformation;
+                    partnerContainer.innerHTML += buildDetailItem("Partner Name", partner.partnerName || 'N/A');
+                    partnerContainer.innerHTML += buildDetailItem("Partner Status", partner.partnerStatus || 'N/A');
+                    partnerContainer.innerHTML += buildDetailItem("Partner Activity", partner.partnerActivity || 'N/A');
+                }
+
+
+                // --- Unverified Data ---
+                if (profile.dataDetails.unverified) {
+                    const unverified = profile.dataDetails.unverified;
+                    unverifiedContainer.innerHTML += buildDetailItem("Friends in Ally", unverified.friendsInAlly);
+                    // Add other unverified fields
+                    if (unverified.additionalNote) {
+                        unverifiedContainer.innerHTML += buildDetailItem("Note", unverified.additionalNote);
+                    }
+                }
+            } else {
+                 // Fallback if dataDetails is missing (for older mock data)
+                 confirmedContainer.innerHTML += buildDetailItem("Status", "Full details not yet structured for this profile.");
+            }
+
+            // Render and initialize the image gallery
+            renderImageGallery(profile);
+
+            // Show the modal
+            const modal = document.getElementById('profile-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            
+            // Disable body scrolling
+            document.body.style.overflow = 'hidden';
+        }
+
+        /**
+         * Hides the modal.
+         */
+        function hideProfileDetail() {
+            const modal = document.getElementById('profile-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            
+            // Re-enable body scrolling
+            document.body.style.overflow = '';
+        }
+
+        /**
+         * Renders the main grid cards.
+         * @param {Array} profilesToRender - The array of profile objects to display.
+         */
+        function renderProfileCards(profilesToRender) {
+            const container = document.getElementById('profile-grid');
+            if (!container) return;
+            
+            // Check if any profiles were found
+            if (profilesToRender.length === 0) {
+                const searchInput = document.getElementById('search-input').value;
+                container.innerHTML = `<p class="text-center text-xl text-gray-500 col-span-full py-8">
+                    No profiles match "<span class="font-bold">${searchInput}</span>".
+                </p>`;
+                return;
+            }
+
+            // Generate HTML for each profile card
+            const profileHtml = profilesToRender.map(profile => `
+                <div 
+                    class="bg-white p-4 rounded-lg shadow-md border border-gray-100 transition duration-300 transform hover:scale-[1.02] hover:shadow-xl cursor-pointer group"
+                    onclick="showProfileDetail(${profile.id})"
+                >
+                    <!-- Profile Image (Uses the first image as thumbnail) -->
+                    <div class="flex justify-center mb-3">
+                        <img 
+                            src="${profile.imageUrls[0]}" 
+                            alt="${profile.name} Thumbnail" 
+                            class="w-16 h-16 object-cover rounded-full border-2 border-primary-blue shadow-sm group-hover:border-accent-red"
+                            onerror="this.onerror=null; this.src='https://placehold.co/150x150/cccccc/333333?text=N/A';"
+                        >
+                    </div>
+
+                    <!-- Name and Location -->
+                    <h2 class="text-sm font-bold text-gray-900 text-center mb-0.5 truncate">${profile.name}</h2>
+                    <p class="text-xs text-gray-500 text-center mb-2 flex items-center justify-center truncate" title="${profile.location}">
+                        <svg class="w-3 h-3 mr-1 text-primary-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        ${profile.location}
+                    </p>
+
+                    <!-- Contact Information -->
+                    <div class="text-center">
+                        <span class="inline-flex items-center text-primary-blue transition text-xs font-medium group-hover:text-accent-red">
+                            <svg class="w-3 h-3 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            Click for Details
+                        </span>
+                    </div>
+                </div>
+            `).join('');
+
+            container.innerHTML = profileHtml;
+        }
+
+        /**
+         * Filters the main profiles array based on the search input value and calls the renderer.
+         */
+        function filterAndRenderProfiles() {
+            const searchInput = document.getElementById('search-input').value.toLowerCase();
+
+            // Filter profiles based on name or location matching the search term
+            const filteredProfiles = profiles.filter(profile => 
+                profile.name.toLowerCase().includes(searchInput) || 
+                profile.location.toLowerCase().includes(searchInput)
+            );
+
+            renderProfileCards(filteredProfiles);
+        }
+
+        // Wait for the window to load before running the script
+        window.onload = function() {
+            renderProfileCards(profiles); // Initial render with all profiles
+            
+            // Attach event listener for the search input to trigger filtering whenever text changes
+            const searchInput = document.getElementById('search-input');
+            if (searchInput) {
+                searchInput.addEventListener('keyup', filterAndRenderProfiles);
+                searchInput.addEventListener('change', filterAndRenderProfiles);
+            }
+        };
+    </script>
+    <style>
+        /* Custom styles for the Inter font and smooth transitions */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9fafb;
+        }
+        /* Specific modal styling for backdrop and smooth entry */
+        .modal-enter {
+            animation: fadeIn 0.3s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header & Main Content Wrapper -->
+    <div class="p-4 md:p-8">
+        
+        <!-- Header Section -->
+        <header class="text-center mb-6">
+            <h1 class="text-5xl font-extrabold text-gray-900 mb-3">
+                Save Your Houses!
+            </h1>
+            <p class="text-xl text-gray-600">
+                Directory of Experts to help save your house. Click a profile for details and photos.
+            </p>
+        </header>
+        
+        <!-- Search Bar -->
+        <div class="mb-8 flex justify-center w-full">
+            <div class="relative w-full max-w-2xl px-4 md:px-0">
+                <input 
+                    type="text" 
+                    id="search-input" 
+                    placeholder="Search experts by Name or Location..." 
+                    class="w-full py-3 pl-12 pr-4 text-gray-700 border-2 border-primary-blue rounded-full shadow-lg focus:outline-none focus:ring-2 focus:ring-primary-blue transition duration-150"
+                    aria-label="Search profiles"
+                >
+                <svg class="absolute left-4 md:left-6 top-1/2 transform -translate-y-1/2 w-5 h-5 text-primary-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+        </div>
+
+        <!-- Profile Grid Container -->
+        <!-- Responsive grid adapts from 1 column (mobile) up to 8 columns (extra-large desktop) -->
+        <div id="profile-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6 2xl:grid-cols-8 gap-4 px-4 mx-auto max-w-none">
+            <!-- Profile cards will be rendered here by JavaScript -->
+            <p class="text-center text-gray-500 col-span-full">Loading profiles...</p>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-16 pt-6 border-t border-gray-200 text-center text-sm text-gray-500 max-w-7xl mx-auto">
+            <p>
+                &copy; 2025 Save Your Houses Directory. Data is embedded directly in <code class="text-gray-900">index.html</code>.
+            </p>
+        </footer>
+    </div>
+    
+    <!-- --- PROFILE DETAIL MODAL (Hidden by default) --- -->
+    <div id="profile-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-gray-900 bg-opacity-80 p-4 modal-enter" onclick="if(event.target === this) hideProfileDetail()">
+        
+        <!-- Modal Content Container -->
+        <div class="bg-white rounded-xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto transform transition-all duration-300">
+            
+            <!-- Close Button -->
+            <button 
+                onclick="hideProfileDetail()" 
+                class="absolute top-4 right-4 text-gray-800 hover:text-accent-red text-3xl font-bold p-2 z-50 bg-white rounded-full shadow-lg"
+                aria-label="Close"
+            >
+                &times;
+            </button>
+
+            <!-- Modal Body: Split Layout -->
+            <div class="grid grid-cols-1 lg:grid-cols-2">
+                
+                <!-- Left Column: Image Gallery -->
+                <div class="relative bg-gray-100 p-2 rounded-t-xl lg:rounded-l-xl lg:rounded-tr-none">
+                    <!-- Gallery Images Container -->
+                    <div id="modal-gallery-container" class="relative w-full h-96 overflow-hidden rounded-lg">
+                        <!-- Images generated by JS -->
+                    </div>
+
+                    <!-- Gallery Controls (Prev/Next Arrows) -->
+                    <button id="gallery-prev" class="absolute top-1/2 left-4 transform -translate-y-1/2 bg-gray-800 text-white p-2 rounded-full opacity-70 hover:opacity-100 transition">
+                        &#10094;
+                    </button>
+                    <button id="gallery-next" class="absolute top-1/2 right-4 transform -translate-y-1/2 bg-gray-800 text-white p-2 rounded-full opacity-70 hover:opacity-100 transition">
+                        &#10095;
+                    </button>
+
+                    <!-- Dot Navigation -->
+                    <div id="modal-dots-container" class="flex justify-center mt-3 pb-3">
+                        <!-- Dots generated by JS -->
+                    </div>
+                </div>
+
+                <!-- Right Column: Text Information -->
+                <div class="p-6 md:p-8">
+                    <h2 id="modal-name" class="text-3xl font-extrabold text-gray-900 mb-2"></h2>
+                    
+                    <p id="modal-location" class="text-lg text-gray-600 mb-4 flex items-center">
+                        <svg class="w-5 h-5 mr-2 text-primary-blue" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.243-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        [Location]
+                    </p>
+
+                    <!-- Detailed Information Structure -->
+                    <div class="pt-2 space-y-6">
+                        
+                        <!-- Confirmed Information Section -->
+                        <div>
+                            <h3 class="text-xl font-semibold text-primary-blue border-b-2 border-primary-blue pb-1 mb-3">Confirmed Information</h3>
+                            <div id="confirmed-info" class="text-sm text-gray-700 space-y-1">
+                                <!-- Confirmed data points rendered here by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Partner Information Section -->
+                        <div>
+                            <h3 class="text-xl font-semibold text-gray-800 border-b-2 border-gray-400 pb-1 mb-3">Partner Information</h3>
+                            <div id="partner-info" class="text-sm text-gray-700 space-y-1">
+                                <!-- Partner data points rendered here by JS -->
+                            </div>
+                        </div>
+
+                        <!-- Unverified Information Section -->
+                        <div>
+                            <h3 class="text-xl font-semibold text-accent-red border-b-2 border-accent-red pb-1 mb-3">Unverified Information</h3>
+                            <div id="unverified-info" class="text-sm text-gray-700 space-y-1">
+                                <!-- Unverified data points rendered here by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>
